@@ -154,6 +154,13 @@ const Parser = (() => {
         if (block.type === 'text' || block.text) { parts.push(block.text || ''); continue; }
         if (block.type === 'tool_use') { parts.push('[工具调用: ' + (block.name || '') + ']'); continue; }
         if (block.type === 'tool_result') { parts.push('[工具结果]'); continue; }
+        if (block.type === 'image' || block.type === 'image_url') { parts.push('[图片]'); continue; }
+        if (block.type === 'file') { parts.push('[文件: ' + (block.name || block.file_name || '') + ']'); continue; }
+        if (block.type === 'thinking' || block.type === 'redacted_thinking') { parts.push('[思考过程]'); continue; }
+        if (block.type === 'server_tool_use') { parts.push('[服务调用: ' + (block.name || '') + ']'); continue; }
+        if (block.type === 'mcp_tool_use') { parts.push('[MCP工具: ' + (block.name || '') + ']'); continue; }
+        // fallback
+        try { parts.push(String(block)); } catch (e) { /* skip */ }
       }
       finalText = parts.join('\n');
     } else {

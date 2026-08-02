@@ -53,10 +53,9 @@ const Store = (() => {
             req.onerror = () => { errors++; };
           });
 
-          db.addEventListener('transactioncomplete', function handler() {
-            db.removeEventListener('transactioncomplete', handler);
+          store.transaction.oncomplete = () => {
             resolve({ count, errors });
-          });
+          };
         };
       }).catch(reject);
     });

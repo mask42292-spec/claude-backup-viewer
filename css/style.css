@@ -271,7 +271,7 @@ img, svg { display: block; max-width: 100%; }
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 0 8px 12px;
+  padding: 0 8px 20px;
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
 }
@@ -558,6 +558,13 @@ img, svg { display: block; max-width: 100%; }
   background: var(--bg-tertiary);
   padding: 1px 5px;
   border-radius: 4px;
+}
+
+.msg-repeat-hint {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-style: italic;
 }
 
 /* ============================================================

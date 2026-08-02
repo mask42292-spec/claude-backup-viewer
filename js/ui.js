@@ -123,14 +123,24 @@ const UI = (() => {
     if (!iso) return '';
     const d = new Date(iso);
     const now = new Date();
-    const diffDays = Math.floor((now - d) / (1000 * 60 * 60 * 24));
+    const diffMs = now - d;
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
 
-    const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-
-    if (diffDays === 0) return `今天 ${time}`;
-    if (diffDays === 1) return `昨天 ${time}`;
+    if (diffMins < 1) return '刚刚';
+    if (diffMins < 60) return `${diffMins} 分钟前`;
+    if (diffHours < 24) return `${diffHours} 小时前`;
+    if (diffDays === 1) return '昨天';
     if (diffDays < 7) return `${diffDays} 天前`;
+    if (diffDays < 30) return `${Math.floor(diffDays / 7)} 周前`;
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function formatFullDate(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
   }
 
   function renderConvItem(conv) {
@@ -140,15 +150,16 @@ const UI = (() => {
     const title = escapeHtml(conv.title || '未命名对话');
     const summary = escapeHtml(conv.summary || '');
     const time = formatTime(conv.createdAt);
+    const fullTime = formatFullDate(conv.createdAt);
 
     return `
       <div class="conv-item ${unreadClass} ${activeClass}" data-uuid="${conv.uuid}">
         <div class="conv-item-header">
           <span class="unread-dot"></span>
-          <span class="conv-title">${title}</span>
+          <span class="conv-title" title="${escapeHtml(conv.title || '')}">${title}</span>
         </div>
         <div class="conv-summary">${summary}</div>
-        <div class="conv-time">${time}</div>
+        <div class="conv-time" title="${fullTime}">${time}</div>
       </div>`;
   }
 
@@ -181,9 +192,24 @@ const UI = (() => {
 
   // ── Render chat messages ──────────────────────────────
   function renderChat(messages) {
-    els.chatMessages.innerHTML = messages.map(msg => {
+    // Collapse consecutive identical messages
+    const collapsed = [];
+    for (let i = 0; i < messages.length; i++) {
+      const prev = collapsed[collapsed.length - 1];
+      if (prev && prev.sender === messages[i].sender && prev.text === messages[i].text) {
+        prev._repeat = (prev._repeat || 1) + 1;
+      } else {
+        collapsed.push({ ...messages[i], _repeat: 0 });
+      }
+    }
+
+    els.chatMessages.innerHTML = collapsed.map(msg => {
       const isUser = msg.sender === 'human';
-      const text = formatMessageText(msg.text);
+      let text = formatMessageText(msg.text);
+
+      if (msg._repeat > 0) {
+        text += `<div class="msg-repeat-hint">（以上内容重复 ${msg._repeat} 次）</div>`;
+      }
 
       if (isUser) {
         return `<div class="chat-message user"><div class="msg-bubble">${text}</div></div>`;
